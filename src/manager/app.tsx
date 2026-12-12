@@ -35,6 +35,7 @@ import {
   normalized,
   screen,
   search,
+  setUi,
   store,
   systemDark,
   toast,
@@ -310,6 +311,8 @@ function Empty({
 }
 
 const NO_ENTRIES: never[] = [];
+const toggleBinOrder = () =>
+  setUi({ binOrder: ui.get().binOrder === "soonest" ? "recent" : "soonest" });
 export function App() {
   const lib = useStore(library);
   const view = useStore(ui);
@@ -334,7 +337,7 @@ export function App() {
     () => (lib ? validScope(lib, view.scope) : view.scope),
     [lib, view.scope],
   );
-  const { facet } = view;
+  const { facet, binOrder } = view;
   const scoped = useMemo(
     () => views?.scoped(scope, query) ?? NO_ENTRIES,
     [views, scope, query],
@@ -344,19 +347,19 @@ export function App() {
     [views, scope, scoped, facet, view.showAllSites],
   );
   const visible = useMemo(
-    () => visibleOf(scoped, scope, facet, epoch),
-    [scoped, scope, facet, epoch],
+    () => visibleOf(scoped, scope, facet, epoch, binOrder),
+    [scoped, scope, facet, epoch, binOrder],
   );
   const found = useMemo(() => views && hits(views, query), [views, query]);
   useLayoutEffect(() => {
     screen.views = views;
     screen.visible = visible;
   }, [views, visible]);
-  const viewKey = `${scope}|${facet}`;
+  const inBin = scope === "bin";
+  const viewKey = inBin ? `${scope}|${facet}|${binOrder}` : `${scope}|${facet}`;
   useVine(svg);
 
-  const heading = views ? listHeading(views, scope, facet) : "Recent";
-  const inBin = scope === "bin";
+  const heading = views ? listHeading(views, scope, facet, binOrder) : "Recent";
   const site = facet.startsWith("site:");
   const themeLabel = dark ? "Switch to light theme" : "Switch to dark theme";
 
@@ -458,6 +461,8 @@ export function App() {
           <ListHead
             items={visible}
             undoable={!!lib?.state.trash?.length && !inBin}
+            binOrder={inBin ? binOrder : undefined}
+            onBinOrder={inBin ? toggleBinOrder : undefined}
           />
           <TabList
             items={visible}

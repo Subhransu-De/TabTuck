@@ -6,6 +6,14 @@ Pull requests add their user-visible changes under Unreleased. The Release workf
 
 ## Unreleased
 
+### Changed
+
+- The Bin list can sort by **Erasing soonest** as well as **Last deleted**, so tabs about to be erased no longer sit at the bottom. Each tab's countdown has a small ring that empties as its time runs out.
+
+### Removed
+
+- The Bin panel no longer has a "Next erase" row. It showed one tab's title, which could wrap across many lines; the countdown on each tab in the list replaces it.
+
 ## [1.2.3] - 2026-11-17
 
 ### Changed

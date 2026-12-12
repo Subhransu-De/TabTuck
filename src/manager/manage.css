@@ -845,8 +845,7 @@ body {
     color: var(--tt-ink-2);
     font-weight: 400;
   }
-  .sub.soon,
-  .count.soon {
+  .sub.soon {
     color: var(--tt-danger);
   }
   .row.danger,
@@ -1142,10 +1141,38 @@ body {
     font-variant-numeric: tabular-nums;
   }
   .tab-left {
-    min-width: 4.5em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 5.5em;
+  }
+  .tab-left.mid {
+    color: var(--tt-ink-2);
   }
   .tab-left.soon {
     color: var(--tt-danger);
+    font-weight: 500;
+  }
+  .life-ring {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    transform: rotate(-90deg);
+  }
+  .life-ring .track {
+    fill: none;
+    stroke: var(--tt-control);
+    stroke-width: 2.2;
+  }
+  .life-ring .fill {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  #bin-sort .nav-icon {
+    color: var(--tt-ink-2);
   }
   /* Row tools: small ghost icon buttons, shown on hover or focus. */
   .row-tool {
@@ -1391,6 +1418,13 @@ body {
   }
   .search {
     width: 100%;
+  }
+  /* The bin's sort button can crowd the bar, so its actions wrap. */
+  .list-head {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 40px;
+    padding-block: 4px;
   }
   .meta .domain {
     display: none;

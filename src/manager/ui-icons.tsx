@@ -35,6 +35,7 @@ const navigationIcons: Record<string, readonly [string, string]> = {
   ],
   external: ["Opens in a new tab", "M7 7h10v10M7 17 17 7"],
   "chevron-up": ["Up", "m18 15-6-6-6 6"],
+  sort: ["Sort", "m7 15 5 5 5-5M7 9l5-5 5 5"],
   check: ["Done", "M20 6 9 17l-5-5"],
   close: ["Close", "M18 6 6 18M6 6l12 12"],
   search: [
