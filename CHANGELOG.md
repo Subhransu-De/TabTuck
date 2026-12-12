@@ -6,6 +6,8 @@ Pull requests add their user-visible changes under Unreleased. The Release workf
 
 ## Unreleased
 
+## [1.2.4] - 2026-12-12
+
 ### Changed
 
 - The Bin list can sort by **Erasing soonest** as well as **Last deleted**, so tabs about to be erased no longer sit at the bottom. Each tab's countdown has a small ring that empties as its time runs out.
