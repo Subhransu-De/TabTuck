@@ -319,24 +319,38 @@ export function facets(
     more: foldable ? { open: showAllSites, count: singles.size } : undefined,
   };
 }
+export type BinOrder = "recent" | "soonest";
+
 export function visibleOf(
   scoped: Entry[],
   scope: string,
   facet: string,
   now = Date.now(),
+  binOrder: BinOrder = "recent",
 ) {
-  return facet === "all"
-    ? scoped
-    : scoped.filter((e) => facetOf(e, scope, now) === facet);
+  const list =
+    facet === "all"
+      ? scoped
+      : scoped.filter((e) => facetOf(e, scope, now) === facet);
+  if (scope === "bin" && binOrder === "soonest")
+    return [...list].sort((a, b) => a.addedAt - b.addedAt);
+  return list;
 }
 
 // The third column's title.
-export function listHeading(views: Views, scope: string, facet: string) {
+export function listHeading(
+  views: Views,
+  scope: string,
+  facet: string,
+  binOrder: BinOrder = "recent",
+) {
   if (scope === "recent")
     return facet === "all" ? "Newest first" : bucketNames[facet as Bucket];
   if (scope === "bin")
     return facet === "all"
-      ? "Last deleted first"
+      ? binOrder === "soonest"
+        ? "Erasing soonest"
+        : "Last deleted first"
       : bucketNames[facet as Bucket];
   if (scope.startsWith("site:"))
     return facet === "all"

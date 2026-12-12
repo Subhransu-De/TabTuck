@@ -27,6 +27,7 @@ import {
 } from "./actions.ts";
 import { clock, restoring, selection, useHas, useStore } from "./store.ts";
 import { icon } from "./ui-icons.tsx";
+import { cn } from "./ui/cn.ts";
 import { SMALL, useRowWindow, windowedRows } from "./windowing.tsx";
 import { siteIcon } from "./site-icon.tsx";
 
@@ -90,8 +91,28 @@ const eraseClick = (event: React.MouseEvent<HTMLElement>) => {
   void run(() => erase([id]));
 };
 const iso = (time: number) => new Date(time).toISOString();
+// Circumference of the 12-unit countdown ring (r = 4.8).
+const RING_C = 2 * Math.PI * 4.8;
 // The click handler above updates the selection; React wants an onChange too.
 const noop = () => {};
+
+function LifeRing({ ratio }: { ratio: number }) {
+  const dash = RING_C * Math.max(0, Math.min(1, ratio));
+  return (
+    <svg className="life-ring" viewBox="0 0 12 12" aria-hidden="true">
+      <circle className="track" cx="6" cy="6" r="4.8" />
+      {dash > 0 && (
+        <circle
+          className="fill"
+          cx="6"
+          cy="6"
+          r="4.8"
+          strokeDasharray={`${dash.toFixed(2)} ${RING_C.toFixed(2)}`}
+        />
+      )}
+    </svg>
+  );
+}
 
 const TabRow = memo(function TabRow({
   entry,
@@ -108,7 +129,12 @@ const TabRow = memo(function TabRow({
   const busy = useHas(restoring, t.id);
   const { now } = useStore(clock);
   const inBin = binHours !== undefined;
-  const end = inBin ? entry.addedAt + binHours * HOUR : 0;
+  const span = inBin ? binHours * HOUR : 0;
+  const end = inBin ? entry.addedAt + span : 0;
+  const left = inBin ? Math.max(0, end - now) : 0;
+  const ratio = span > 0 ? left / span : 0;
+  const soon = inBin && left < 24 * HOUR;
+  const mid = inBin && !soon && ratio <= 0.5;
   return (
     <div
       className={selected ? "tab-row selected" : "tab-row"}
@@ -159,11 +185,12 @@ const TabRow = memo(function TabRow({
         {showHost && <span className="domain">{siteLabel(entry.host)}</span>}
         {inBin ? (
           <time
-            className={end - now < 24 * HOUR ? "tab-left soon" : "tab-left"}
+            className={cn("tab-left", soon && "soon", mid && "mid")}
             dateTime={iso(end)}
             title={`Deleted ${longDate(entry.addedAt)}. Erased ${longDate(end)}.`}
           >
-            {shortLeft(end - now)}
+            <LifeRing ratio={ratio} />
+            {shortLeft(left)}
           </time>
         ) : (
           <time

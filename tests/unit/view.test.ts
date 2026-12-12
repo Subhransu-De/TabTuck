@@ -100,28 +100,39 @@ test("search, hidden restores and facets narrow the list", () => {
   );
   expect(listHeading(all, "recent", "all")).toBe("Newest first");
   expect(listHeading(all, "bin", "all")).toBe("Last deleted first");
+  expect(listHeading(all, "bin", "all", "soonest")).toBe("Erasing soonest");
 });
 
-test("the bin lists deletes by their time and drops expired ones", () => {
+test("the bin lists deletes by their time, sorts soonest first and drops expired ones", () => {
+  const newer = group([["Newer", "https://n.example/"]]);
   const kept = group([["Kept", "https://k.example/"]]);
   const old = group([["Old", "https://o.example/"]]);
   const lib = nextLibrary(
     state(
       [],
       [
-        { at: now - HOUR, groups: [kept] },
+        { at: now - HOUR, groups: [newer] },
+        { at: now - 20 * 24 * HOUR, groups: [kept] },
         { at: now - 31 * 24 * HOUR, groups: [old] },
       ],
     ),
   );
-  const bin = new Views(lib, new Set(), now).bin();
+  const views = new Views(lib, new Set(), now);
+  const bin = views.bin();
   expect(bin.map((e) => [e.tab.title, e.addedAt])).toEqual([
-    ["Kept", now - HOUR],
+    ["Newer", now - HOUR],
+    ["Kept", now - 20 * 24 * HOUR],
+  ]);
+  expect(
+    visibleOf(bin, "bin", "all", now, "soonest").map((e) => e.tab.title),
+  ).toEqual(["Kept", "Newer"]);
+  // Sorting copies the list, so the default order stays as it was.
+  expect(visibleOf(bin, "bin", "all", now).map((e) => e.tab.title)).toEqual([
+    "Newer",
+    "Kept",
   ]);
   // Without collections there are no facets to show, even in the bin.
-  expect(facets(new Views(lib, new Set(), now), "bin", bin, "all", false)).toBe(
-    null,
-  );
+  expect(facets(views, "bin", bin, "all", false)).toBe(null);
 });
 
 test("long site lists fold sites with one tab", () => {

@@ -3,7 +3,7 @@
 // the library.
 import { useSyncExternalStore } from "react";
 import type { Entry } from "./library.ts";
-import type { Library, Views } from "./view.ts";
+import type { BinOrder, Library, Views } from "./view.ts";
 
 export interface Store<T> {
   get(): T;
@@ -66,6 +66,7 @@ export const library = store<Library | null>(null);
 export interface Ui {
   scope: string;
   facet: string;
+  binOrder: BinOrder;
   showAllSites: boolean;
   collapsed: ReadonlySet<string>;
   // The folder whose rows unfold as they appear, and the one folding away.
@@ -75,6 +76,7 @@ export interface Ui {
 export const ui = store<Ui>({
   scope: "recent",
   facet: "all",
+  binOrder: "recent",
   showAllSites: false,
   collapsed: new Set(),
 });

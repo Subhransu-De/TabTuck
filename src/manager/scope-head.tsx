@@ -1,9 +1,8 @@
 // Column two: what the chosen scope is, a tray of what can be done with it,
 // and its sites or save times.
 import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { HOUR } from "../shared/model.ts";
 import type { TabGroup } from "../shared/types.ts";
-import { type Entry, ago, plural, shortLeft, siteLabel } from "./library.ts";
+import { type Entry, ago, plural, siteLabel } from "./library.ts";
 import { duration } from "./bin-time.ts";
 import { type Facets as FacetData, type Views, leadUrl } from "./view.ts";
 import {
@@ -200,9 +199,6 @@ function GroupTray({ views, group: g }: { views: Views; group: TabGroup }) {
 function BinTray({ views, shown }: { views: Views; shown: number }) {
   const all = views.bin();
   const hours = views.settings.binHours;
-  let oldest: Entry | undefined;
-  for (const e of all) if (!oldest || e.addedAt < oldest.addedAt) oldest = e;
-  const left = oldest ? oldest.addedAt + hours * HOUR - views.now : 0;
   return (
     <>
       <div className="well tray">
@@ -214,18 +210,6 @@ function BinTray({ views, shown }: { views: Views; shown: number }) {
           opens
           onClick={() => setDialog("settings", true)}
         />
-        {oldest && (
-          <div className="row two">
-            {icon("trash")}
-            <span className="stack">
-              <span>Next erase</span>
-              <span className="sub">{oldest.tab.title}</span>
-            </span>
-            <span className={cn("count", left < 24 * HOUR && "soon")}>
-              {shortLeft(left)}
-            </span>
-          </div>
-        )}
         <TrayAction
           name="copy"
           label="Copy links"

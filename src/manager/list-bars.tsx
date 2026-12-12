@@ -2,6 +2,7 @@
 // the strip below it with the selection actions and the toast.
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Entry, plural } from "./library.ts";
+import type { BinOrder } from "./view.ts";
 import {
   clearSelection,
   copySelected,
@@ -74,9 +75,13 @@ function SelectAll({ items }: { items: Entry[] }) {
 export const ListHead = memo(function ListHead({
   items,
   undoable,
+  binOrder,
+  onBinOrder,
 }: {
   items: Entry[];
   undoable: boolean;
+  binOrder?: BinOrder;
+  onBinOrder?: () => void;
 }) {
   return (
     <div className="list-head" id="list-head">
@@ -86,6 +91,24 @@ export const ListHead = memo(function ListHead({
       </label>
       <span className="list-count">{plural(items.length, "tab")}</span>
       <div className="list-actions">
+        {binOrder && onBinOrder && (
+          <Button
+            id="bin-sort"
+            data-action="bin-sort"
+            variant="outline"
+            size="sm"
+            disabled={!items.length}
+            title={
+              binOrder === "soonest"
+                ? "Sorted by soonest to erase. Click for last deleted first."
+                : "Sorted by last deleted first. Click for soonest to erase."
+            }
+            onClick={onBinOrder}
+          >
+            {icon("sort")}
+            {binOrder === "soonest" ? "Erasing soonest" : "Last deleted"}
+          </Button>
+        )}
         <Button
           id="undo"
           variant="ghost"
